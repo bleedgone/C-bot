@@ -1,0 +1,44 @@
+﻿@model ItJoBHUB.Models.ApplicationUser
+@{
+    ViewData["Title"] = "Редактирование профиля";
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow-sm border-0">
+                <div class="card-body p-4">
+                    <h2 class="card-title text-center mb-4 fw-bold">Редактирование профиля</h2>
+
+                    <form asp-action="EditProfile" method="post">
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label asp-for="FirstName" class="form-label fw-bold">Имя</label>
+                                <input asp-for="FirstName" class="form-control" placeholder="Иван" />
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="LastName" class="form-label fw-bold">Фамилия</label>
+                                <input asp-for="LastName" class="form-control" placeholder="Иванов" />
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="SkillsDescription" class="form-label fw-bold">Ключевые навыки</label>
+                            <textarea asp-for="SkillsDescription" class="form-control" rows="3" placeholder="Укажите ваши навыки: C#, .NET Core, SQL Server, Git и т.д."></textarea>
+                        </div>
+
+                        <div class="mb-4">
+                            <label asp-for="ExperienceDescription" class="form-label fw-bold">Опыт работы и о себе</label>
+                            <textarea asp-for="ExperienceDescription" class="form-control" rows="5" placeholder="Опишите ваш предыдущий опыт работы, проекты, в которых участвовали, и ваши сильные стороны..."></textarea>
+                        </div>
+
+                        <div class="d-flex justify-content-between align-items-center mt-4 pt-3 border-top">
+                            <a asp-action="Index" class="btn btn-outline-secondary">Отмена</a>
+                            <button type="submit" class="btn btn-primary px-5 fw-bold">Сохранить изменения</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

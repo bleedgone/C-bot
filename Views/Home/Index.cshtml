@@ -1,0 +1,62 @@
+﻿@{
+    ViewData["Title"] = "Главная";
+}
+
+<div class="text-center py-5 mb-5 hero-section">
+    <div class="container">
+        <h1 class="display-4 fw-bold mb-4">Найди работу мечты в IT</h1>
+
+        <div class="row justify-content-center">
+            <div class="col-lg-8 col-md-10">
+                <form asp-controller="Vacancy" asp-action="Index" method="get" class="d-flex justify-content-center gap-2 mb-3">
+                    <input type="text" name="searchQuery" class="form-control form-control-lg shadow-sm"
+                           placeholder="Должность, навык, компания..." style="flex: 1;" />
+
+                    <select name="workFormat" class="form-select form-select-lg shadow-sm" style="width: 200px;">
+                        <option value="Все">Все форматы</option>
+                        <option value="Удаленка">Удаленка</option>
+                        <option value="Офис">Офис</option>
+                        <option value="Гибрид">Гибрид</option>
+                    </select>
+
+                    <button type="submit" class="btn btn-primary btn-lg shadow-sm px-4">Найти</button>
+                </form>
+
+                <div class="d-flex justify-content-center align-items-center flex-wrap gap-2 mt-3 text-muted">
+                    <span class="small">Популярное:</span>
+                    <a asp-controller="Vacancy" asp-action="Index" asp-route-searchQuery="C#" class="badge rounded-pill bg-secondary text-decoration-none">C#</a>
+                    <a asp-controller="Vacancy" asp-action="Index" asp-route-searchQuery="ASP.NET Core" class="badge rounded-pill bg-secondary text-decoration-none">ASP.NET Core</a>
+                    <a asp-controller="Vacancy" asp-action="Index" asp-route-searchQuery="React" class="badge rounded-pill bg-secondary text-decoration-none">React</a>
+                    <a asp-controller="Vacancy" asp-action="Index" asp-route-searchQuery="SQL Server" class="badge rounded-pill bg-secondary text-decoration-none">SQL Server</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container mb-5">
+    <h3 class="mb-4">Популярные направления</h3>
+    <div class="row g-3 text-center">
+        <div class="col-md-3">
+            <div class="p-3 bg-light rounded shadow-sm border text-dark">Backend Разработка</div>
+        </div>
+        <div class="col-md-3">
+            <div class="p-3 bg-light rounded shadow-sm border text-dark">Frontend Разработка</div>
+        </div>
+        <div class="col-md-3">
+            <div class="p-3 bg-light rounded shadow-sm border text-dark">QA / Тестирование</div>
+        </div>
+        <div class="col-md-3">
+            <div class="p-3 bg-light rounded shadow-sm border text-dark">DevOps & Инфраструктура</div>
+        </div>
+    </div>
+</div>
+
+<div class="container mb-5">
+    <h3 class="mb-4">Свежие вакансии</h3>
+
+    <div class="alert alert-light text-center py-5 border shadow-sm">
+        <p class="text-muted mb-3 fs-5">Чтобы увидеть все актуальные предложения, перейдите в полный каталог.</p>
+        <a asp-controller="Vacancy" asp-action="Index" class="btn btn-outline-primary btn-lg">Перейти в каталог вакансий</a>
+    </div>
+</div>

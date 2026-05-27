@@ -1,0 +1,35 @@
+﻿@{
+    ViewData["Title"] = "Добро пожаловать!";
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center text-center">
+        <h2 class="mb-4">Давайте познакомимся. Какая у вас цель?</h2>
+
+        <div class="col-md-5 mb-4">
+            <div class="card shadow h-100 py-4 border-primary">
+                <div class="card-body">
+                    <h3 class="card-title text-primary mb-3">Я ищу работу</h3>
+                    <p class="card-text text-muted mb-4">Создайте профиль, укажите свои навыки и откликайтесь на лучшие вакансии в IT.</p>
+                    <form asp-action="SetRole" method="post">
+                        <input type="hidden" name="roleName" value="Seeker" />
+                        <button type="submit" class="btn btn-primary btn-lg w-100">Стать Соискателем</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-5 mb-4">
+            <div class="card shadow h-100 py-4 border-success">
+                <div class="card-body">
+                    <h3 class="card-title text-success mb-3">Я ищу сотрудников</h3>
+                    <p class="card-text text-muted mb-4">Зарегистрируйте компанию, публикуйте вакансии и находите талантливых разработчиков.</p>
+                    <form asp-action="SetRole" method="post">
+                        <input type="hidden" name="roleName" value="Employer" />
+                        <button type="submit" class="btn btn-success btn-lg w-100">Стать Работодателем</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

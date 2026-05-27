@@ -1,0 +1,100 @@
+﻿@model ItJoBHUB.Models.ApplicationUser
+@{
+    ViewData["Title"] = "Кабинет Работодателя";
+}
+
+<div class="container mt-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>Кабинет компании</h1>
+        @if (Model.CompanyId.HasValue)
+        {
+            <a asp-controller="Vacancy" asp-action="Create" class="btn btn-success fw-bold">+ Создать вакансию</a>
+        }
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show shadow-sm" role="alert">
+            @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (!Model.CompanyId.HasValue)
+    {
+        <div class="alert alert-warning shadow-sm border-0">
+            <h4 class="alert-heading">Шаг 1: Расскажите о своей компании</h4>
+            <p>Чтобы начать публиковать вакансии и искать IT-специалистов, вам нужно создать профиль вашей компании в системе.</p>
+            <hr>
+            <a asp-controller="Company" asp-action="Create" class="btn btn-primary">Зарегистрировать бизнес</a>
+        </div>
+    }
+    else
+    {
+        <div class="card border-0 shadow-sm mb-5 bg-body-tertiary">
+            <div class="card-body">
+                <h3 class="card-title text-success fw-bold">@Model.Company?.Name</h3>
+                <p class="card-text text-muted mb-0">@Model.Company?.Description</p>
+            </div>
+        </div>
+
+        <h4 class="mb-3">Ваши вакансии:</h4>
+
+        @if (Model.Company?.Vacancies != null && Model.Company.Vacancies.Any())
+        {
+            <div class="list-group shadow-sm mb-5">
+                @foreach (var vacancy in Model.Company.Vacancies.OrderByDescending(v => v.CreatedAt))
+                {
+                    <div class="list-group-item d-flex justify-content-between align-items-center p-3 border-0 border-bottom @(!vacancy.IsPublished ? "bg-body-secondary" : "")">
+
+                        <div class="@(!vacancy.IsPublished ? "opacity-75" : "")">
+                            <h5 class="mb-1 fw-bold @(vacancy.IsPublished ? "text-primary" : "text-secondary")">@vacancy.Title</h5>
+                            <small class="text-muted">
+                                <strong>Стек:</strong> @vacancy.TechStack |
+                                <strong>Формат:</strong> @vacancy.WorkFormat |
+                                <strong>Зарплата:</strong> @(vacancy.Salary ?? "Не указана")
+                            </small>
+                            <br />
+                            <small class="text-secondary">Опубликовано: @vacancy.CreatedAt.ToString("dd.MM.yyyy")</small>
+                        </div>
+
+                        <div class="text-end">
+                            @if (vacancy.IsPublished)
+                            {
+                                <span class="badge bg-success mb-2 d-block">Активна</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary mb-2 d-block">Закрыта</span>
+                            }
+
+                            <div class="d-flex gap-2 justify-content-end align-items-center">
+                                <a asp-controller="Application" asp-action="VacancyApplications" asp-route-vacancyId="@vacancy.Id" class="btn btn-sm btn-outline-primary">
+                                    Отклики
+                                </a>
+
+                                <form asp-controller="Vacancy" asp-action="ToggleVisibility" method="post" class="m-0">
+                                    <input type="hidden" name="id" value="@vacancy.Id" />
+                                    @if (vacancy.IsPublished)
+                                    {
+                                        <button type="submit" class="btn btn-sm btn-outline-danger" title="Скрыть вакансию из каталога">Закрыть</button>
+                                    }
+                                    else
+                                    {
+                                        <button type="submit" class="btn btn-sm btn-success" title="Вернуть вакансию в поиск">Опубликовать</button>
+                                    }
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="alert alert-info border-0 shadow-sm">
+                У вас пока нет размещенных вакансий. Нажмите зеленую кнопку "Создать вакансию" в правом верхнем углу, чтобы начать поиск кандидатов.
+            </div>
+        }
+    }
+</div>

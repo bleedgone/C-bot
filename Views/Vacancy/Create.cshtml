@@ -1,0 +1,51 @@
+﻿@model ItJoBHUB.Models.Vacancy
+@{
+    ViewData["Title"] = "Новая вакансия";
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow-sm border-0">
+                <div class="card-body p-4">
+                    <h2 class="card-title text-center mb-4">Размещение вакансии</h2>
+
+                    <form asp-action="Create" method="post">
+                        <div class="mb-3">
+                            <label asp-for="Title" class="form-label fw-bold"></label>
+                            <input asp-for="Title" class="form-control form-control-lg" placeholder="Например: Senior C# / .NET Developer" required />
+                            <span asp-validation-for="Title" class="text-danger small"></span>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label asp-for="WorkFormat" class="form-label fw-bold"></label>
+                                <select asp-for="WorkFormat" class="form-select">
+                                    <option value="Удаленка">Удаленка</option>
+                                    <option value="Офис">Офис</option>
+                                    <option value="Гибрид">Гибрид</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="Salary" class="form-label fw-bold"></label>
+                                <input asp-for="Salary" class="form-control" placeholder="Например: от 200 000 руб." />
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="TechStack" class="form-label fw-bold"></label>
+                            <input asp-for="TechStack" class="form-control" placeholder="C#, .NET Core, SQL Server, Docker..." />
+                        </div>
+
+                        <div class="mb-4">
+                            <label asp-for="Requirements" class="form-label fw-bold"></label>
+                            <textarea asp-for="Requirements" class="form-control" rows="6" placeholder="Опишите задачи, требования к кандидату и условия работы..."></textarea>
+                        </div>
+
+                        <button type="submit" class="btn btn-success btn-lg w-100">Опубликовать вакансию</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,108 @@
+﻿@model ItJoBHUB.Models.ApplicationUser
+@{
+    ViewData["Title"] = "Мой профиль";
+}
+
+<div class="container mt-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>Профиль соискателя</h1>
+        <a asp-controller="Cabinet" asp-action="EditProfile" class="btn btn-outline-primary">Редактировать профиль</a>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show shadow-sm" role="alert">
+            <strong>Успешно!</strong> @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="card border-0 shadow-sm mb-5">
+        <div class="card-body">
+            <h4 class="card-title fw-bold">@(string.IsNullOrEmpty(Model.FirstName) ? Model.UserName : $"{Model.FirstName} {Model.LastName}")</h4>
+            <p class="text-muted mb-2"><strong>Email:</strong> @Model.Email</p>
+
+            <hr />
+
+            <h6 class="fw-bold">Опыт работы:</h6>
+            <p class="text-muted" style="white-space: pre-line;">@(Model.ExperienceDescription ?? "Опыт работы пока не указан. Обязательно заполните это поле, чтобы привлечь работодателей!")</p>
+
+            <h6 class="fw-bold">Ключевые навыки:</h6>
+            <p class="text-muted" style="white-space: pre-line;">@(Model.SkillsDescription ?? "Навыки не указаны.")</p>
+        </div>
+    </div>
+
+    <h4 class="mb-3 text-warning">★ Избранные вакансии:</h4>
+    @if (Model.FavoriteVacancies != null && Model.FavoriteVacancies.Any())
+    {
+        <div class="list-group shadow-sm mb-5">
+            @foreach (var fav in Model.FavoriteVacancies)
+            {
+                <div class="list-group-item p-3 border-0 border-bottom d-flex justify-content-between align-items-center">
+                    <div>
+                        <h5 class="mb-1 fw-bold"><a asp-controller="Vacancy" asp-action="Details" asp-route-id="@fav.VacancyId" class="text-decoration-none text-primary">@fav.Vacancy?.Title</a></h5>
+                        <h6 class="text-muted mb-0">Компания: @fav.Vacancy?.Company?.Name</h6>
+                        <small class="text-secondary">Формат: @fav.Vacancy?.WorkFormat | Зарплата: @(fav.Vacancy?.Salary ?? "Не указана")</small>
+                    </div>
+                    <div>
+                        <form asp-controller="Vacancy" asp-action="ToggleFavorite" method="post" class="m-0">
+                            <input type="hidden" name="id" value="@fav.VacancyId" />
+                            <input type="hidden" name="returnUrl" value="@Context.Request.Path" />
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Удалить</button>
+                        </form>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-light border shadow-sm text-center py-3 mb-5 text-muted">
+            У вас пока нет сохраненных вакансий.
+        </div>
+    }
+
+    <h4 class="mb-3">Мои отклики:</h4>
+    @if (Model.Applications != null && Model.Applications.Any())
+    {
+        <div class="list-group shadow-sm mb-5">
+            @foreach (var application in Model.Applications.OrderByDescending(a => a.CreatedAt))
+            {
+                <div class="list-group-item p-3 border-0 border-bottom">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h5 class="mb-1 fw-bold">@application.Vacancy?.Title</h5>
+                            <h6 class="text-muted mb-1">Компания: @application.Vacancy?.Company?.Name</h6>
+                            <small class="text-secondary">Дата отклика: @application.CreatedAt.ToString("dd.MM.yyyy HH:mm")</small>
+                        </div>
+                        <div>
+                            @if (application.Status == ItJoBHUB.Models.ApplicationStatus.Pending)
+                            {
+                                <span class="badge bg-secondary fs-6">На рассмотрении</span>
+                            }
+                            else if (application.Status == ItJoBHUB.Models.ApplicationStatus.Invited)
+                            {
+                                <span class="badge bg-success fs-6">Приглашение</span>
+                            }
+                            else if (application.Status == ItJoBHUB.Models.ApplicationStatus.Rejected)
+                            {
+                                <span class="badge bg-danger fs-6">Отказ</span>
+                            }
+                            else if (application.Status == ItJoBHUB.Models.ApplicationStatus.Offered)
+                            {
+                                <span class="badge bg-primary fs-6">Оффер!</span>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-info border-0 shadow-sm text-center py-4">
+            <p class="mb-3">Вы еще не откликались ни на одну вакансию.</p>
+            <a asp-controller="Vacancy" asp-action="Index" class="btn btn-primary">Смотреть каталог вакансий</a>
+        </div>
+    }
+</div>

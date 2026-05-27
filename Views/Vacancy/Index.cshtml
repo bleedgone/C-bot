@@ -1,0 +1,61 @@
+﻿@model IEnumerable<ItJoBHUB.Models.Vacancy>
+@{
+    ViewData["Title"] = "Все вакансии";
+    var favoriteIds = ViewBag.FavoriteIds as List<int> ?? new List<int>();
+}
+
+<div class="container mt-5">
+    <h1 class="mb-4 fw-bold">Каталог вакансий</h1>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show shadow-sm mb-4" role="alert">
+            @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="row">
+        @if (Model != null && Model.Any())
+        {
+            @foreach (var vacancy in Model)
+            {
+                <div class="col-md-12 mb-3">
+                    <div class="card shadow-sm border-0">
+                        <div class="card-body p-4">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <h4 class="card-title text-primary fw-bold mb-0">@vacancy.Title</h4>
+                                <span class="badge bg-success">@vacancy.WorkFormat</span>
+                            </div>
+                            <h6 class="card-subtitle mb-3 text-muted">Компания: @(vacancy.Company?.Name ?? "Не указана")</h6>
+
+                            <p class="card-text mb-1"><strong>Стек:</strong> @vacancy.TechStack</p>
+                            <p class="card-text mb-3"><strong>Зарплата:</strong> @(vacancy.Salary ?? "По результатам собеседования")</p>
+
+                            <div class="d-flex gap-2 align-items-center">
+                                <a asp-controller="Vacancy" asp-action="Details" asp-route-id="@vacancy.Id" class="btn btn-primary">Подробнее / Откликнуться</a>
+
+                                @if (User.Identity?.IsAuthenticated == true && User.IsInRole("Seeker"))
+                                {
+                                    bool isFavorite = favoriteIds.Contains(vacancy.Id);
+                                    <form asp-controller="Vacancy" asp-action="ToggleFavorite" method="post" class="m-0">
+                                        <input type="hidden" name="id" value="@vacancy.Id" />
+                                        <input type="hidden" name="returnUrl" value="@Context.Request.Path@Context.Request.QueryString" />
+
+                                        <button type="submit" class="btn @(isFavorite ? "btn-warning" : "btn-outline-warning")" title="@(isFavorite ? "Убрать из избранного" : "Добавить в избранное")">
+                                            @(isFavorite ? "★ В избранном" : "☆ В избранное")
+                                        </button>
+                                    </form>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        }
+        else
+        {
+            <div class="alert alert-info border-0 shadow-sm">На данный момент нет опубликованных вакансий.</div>
+        }
+    </div>
+</div>
