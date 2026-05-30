@@ -24,8 +24,8 @@
                             </p>
                         </div>
                         <div class="card-footer bg-white border-0 px-4 pb-4 pt-0">
-                            <a asp-controller="Vacancy" asp-action="Index" asp-route-searchQuery="@company.Name" class="btn btn-outline-primary w-100">
-                                Смотреть вакансии
+                            <a asp-controller="Company" asp-action="Details" asp-route-id="@company.Id" class="btn btn-outline-primary w-100 fw-bold">
+                                Подробнее о компании
                             </a>
                         </div>
                     </div>

@@ -24,17 +24,23 @@
     {
         <div class="alert alert-warning shadow-sm border-0">
             <h4 class="alert-heading">Шаг 1: Расскажите о своей компании</h4>
-            <p>Чтобы начать публиковать вакансии и искать IT-специалистов, вам нужно создать профиль вашей компании в системе.</p>
-            <hr>
-            <a asp-controller="Company" asp-action="Create" class="btn btn-primary">Зарегистрировать бизнес</a>
+            <p>Чтобы начать искать специалистов, нужно создать профиль компании.</p>
+            <a asp-controller="Company" asp-action="Create" class="btn btn-primary mt-2">Зарегистрировать бизнес</a>
         </div>
     }
     else
     {
         <div class="card border-0 shadow-sm mb-5 bg-body-tertiary">
-            <div class="card-body">
-                <h3 class="card-title text-success fw-bold">@Model.Company?.Name</h3>
-                <p class="card-text text-muted mb-0">@Model.Company?.Description</p>
+            <div class="card-body p-4 d-flex justify-content-between align-items-start gap-3 flex-wrap">
+                <div style="flex: 1; min-width: 300px;">
+                    <h3 class="card-title text-success fw-bold">@Model.Company?.Name</h3>
+                    <p class="card-text text-muted mb-0" style="white-space: pre-line;">@Model.Company?.Description</p>
+                </div>
+                <div>
+                    <a asp-controller="Company" asp-action="Edit" asp-route-id="@Model.CompanyId" class="btn btn-sm btn-outline-success fw-bold">
+                        Редактировать профиль компании
+                    </a>
+                </div>
             </div>
         </div>
 
@@ -46,13 +52,11 @@
                 @foreach (var vacancy in Model.Company.Vacancies.OrderByDescending(v => v.CreatedAt))
                 {
                     <div class="list-group-item d-flex justify-content-between align-items-center p-3 border-0 border-bottom @(!vacancy.IsPublished ? "bg-body-secondary" : "")">
-
                         <div class="@(!vacancy.IsPublished ? "opacity-75" : "")">
                             <h5 class="mb-1 fw-bold @(vacancy.IsPublished ? "text-primary" : "text-secondary")">@vacancy.Title</h5>
                             <small class="text-muted">
                                 <strong>Стек:</strong> @vacancy.TechStack |
-                                <strong>Формат:</strong> @vacancy.WorkFormat |
-                                <strong>Зарплата:</strong> @(vacancy.Salary ?? "Не указана")
+                                <strong>Формат:</strong> @vacancy.WorkFormat
                             </small>
                             <br />
                             <small class="text-secondary">Опубликовано: @vacancy.CreatedAt.ToString("dd.MM.yyyy")</small>
@@ -73,27 +77,58 @@
                                     Отклики
                                 </a>
 
-                                <form asp-controller="Vacancy" asp-action="ToggleVisibility" method="post" class="m-0">
-                                    <input type="hidden" name="id" value="@vacancy.Id" />
-                                    @if (vacancy.IsPublished)
-                                    {
-                                        <button type="submit" class="btn btn-sm btn-outline-danger" title="Скрыть вакансию из каталога">Закрыть</button>
-                                    }
-                                    else
-                                    {
-                                        <button type="submit" class="btn btn-sm btn-success" title="Вернуть вакансию в поиск">Опубликовать</button>
-                                    }
-                                </form>
+                                <a asp-controller="Vacancy" asp-action="Edit" asp-route-id="@vacancy.Id" class="btn btn-sm btn-outline-secondary">
+                                    Редактировать
+                                </a>
+
+                                @if (vacancy.IsPublished)
+                                {
+                                    <button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#confirmCloseModal-@vacancy.Id">
+                                        Закрыть
+                                    </button>
+                                }
+                                else
+                                {
+                                    <form asp-controller="Vacancy" asp-action="ToggleVisibility" method="post" class="m-0">
+                                        <input type="hidden" name="id" value="@vacancy.Id" />
+                                        <button type="submit" class="btn btn-sm btn-success">Опубликовать</button>
+                                    </form>
+                                }
                             </div>
                         </div>
                     </div>
+
+                    @if (vacancy.IsPublished)
+                    {
+                        <div class="modal fade" id="confirmCloseModal-@vacancy.Id" tabindex="-1" aria-hidden="true">
+                            <div class="modal-dialog modal-dialog-centered modal-sm">
+                                <div class="modal-content border-0 shadow">
+                                    <div class="modal-header text-bg-danger">
+                                        <h5 class="modal-title fw-bold">Внимание</h5>
+                                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Закрыть"></button>
+                                    </div>
+                                    <div class="modal-body text-center p-4">
+                                        <p class="mb-0">Вы уверены, что хотите закрыть вакансию <strong>«@vacancy.Title»</strong>?</p>
+                                        <small class="text-muted">Она больше не будет доступна в поиске.</small>
+                                    </div>
+                                    <div class="modal-footer justify-content-center bg-light border-0">
+                                        <form asp-controller="Vacancy" asp-action="ToggleVisibility" method="post" class="m-0 w-100 d-flex gap-2">
+                                            <input type="hidden" name="id" value="@vacancy.Id" />
+                                            <button type="button" class="btn btn-outline-secondary w-50" data-bs-dismiss="modal">Отмена</button>
+                                            <button type="submit" class="btn btn-danger w-50">Да, закрыть</button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
                 }
             </div>
         }
         else
         {
             <div class="alert alert-info border-0 shadow-sm">
-                У вас пока нет размещенных вакансий. Нажмите зеленую кнопку "Создать вакансию" в правом верхнем углу, чтобы начать поиск кандидатов.
+                У вас пока нет размещенных вакансий.
             </div>
         }
     }

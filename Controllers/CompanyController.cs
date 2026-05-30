@@ -18,39 +18,117 @@ namespace ItJoBHUB.Controllers
             _userManager = userManager;
         }
 
-        // Публичная страница: Список всех компаний (для шапки сайта)
+        // Публичный каталог всех компаний
         public async Task<IActionResult> Index()
         {
-            return View(await _context.Companies.ToListAsync());
+            var companies = await _context.Companies
+                .Include(c => c.Vacancies)
+                .ToListAsync();
+
+            return View(companies);
         }
 
-        // Страница с формой создания компании (доступна только работодателям)
+        // Страница отдельной компании с информацией и списком её вакансий
+        public async Task<IActionResult> Details(int id)
+        {
+            var company = await _context.Companies
+                .Include(c => c.Vacancies)
+                .FirstOrDefaultAsync(c => c.Id == id);
+
+            if (company == null)
+            {
+                return NotFound();
+            }
+
+            ViewBag.ActiveVacancies = company.Vacancies
+                .Where(v => v.IsPublished)
+                .OrderByDescending(v => v.CreatedAt)
+                .ToList();
+
+            return View(company);
+        }
+
+        // GET: Форма создания компании (Только для Работодателя)
         [Authorize(Roles = "Employer")]
         public IActionResult Create()
         {
             return View();
         }
 
-        // Обработка отправленной формы
+        // POST: Обработка создания компании
         [HttpPost]
         [Authorize(Roles = "Employer")]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(Company company)
         {
+            var user = await _userManager.GetUserAsync(User);
+            if (user == null) return Challenge();
+
+            if (user.CompanyId.HasValue)
+            {
+                return RedirectToAction("Index", "Cabinet");
+            }
+
+            ModelState.Remove("Vacancies");
+
             if (ModelState.IsValid)
             {
-                // Сохраняем компанию в БД
                 _context.Companies.Add(company);
                 await _context.SaveChangesAsync();
 
-                // Находим текущего пользователя и привязываем к нему ID созданной компании
-                var user = await _userManager.GetUserAsync(User);
                 user.CompanyId = company.Id;
                 await _userManager.UpdateAsync(user);
 
-                // Возвращаем обратно в личный кабинет
+                TempData["Success"] = "Профиль вашей компании успешно зарегистрирован!";
                 return RedirectToAction("Index", "Cabinet");
             }
+
             return View(company);
+        }
+
+        // GET: Форма редактирования профиля компании (НАШЕ ОБНОВЛЕНИЕ)
+        [HttpGet]
+        [Authorize(Roles = "Employer")]
+        public async Task<IActionResult> Edit(int id)
+        {
+            var user = await _userManager.GetUserAsync(User);
+            if (user == null || user.CompanyId != id) return Challenge(); // Защита: нельзя править чужую компанию
+
+            var company = await _context.Companies.FirstOrDefaultAsync(c => c.Id == id);
+            if (company == null) return NotFound();
+
+            return View(company);
+        }
+
+        // POST: Сохранение изменений профиля компании (НАШЕ ОБНОВЛЕНИЕ)
+        [HttpPost]
+        [Authorize(Roles = "Employer")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Edit(int id, Company model)
+        {
+            if (id != model.Id) return NotFound();
+
+            var user = await _userManager.GetUserAsync(User);
+            if (user == null || user.CompanyId != id) return Challenge();
+
+            ModelState.Remove("Vacancies");
+
+            if (ModelState.IsValid)
+            {
+                var company = await _context.Companies.FirstOrDefaultAsync(c => c.Id == id);
+                if (company == null) return NotFound();
+
+                // Обновляем текстовые поля
+                company.Name = model.Name;
+                company.Description = model.Description;
+
+                await _context.SaveChangesAsync();
+
+                TempData["Success"] = "Профиль компании успешно обновлен!";
+                return RedirectToAction("Index", "Cabinet");
+            }
+
+            return View(model);
         }
     }
 }

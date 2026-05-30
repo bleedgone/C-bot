@@ -18,7 +18,6 @@ namespace ItJoBHUB.Controllers
             _userManager = userManager;
         }
 
-        // Каталог всех вакансий с поддержкой поиска и фильтрации
         public async Task<IActionResult> Index(string searchQuery, string workFormat)
         {
             var query = _context.Vacancies
@@ -38,7 +37,6 @@ namespace ItJoBHUB.Controllers
 
             var vacancies = await query.OrderByDescending(v => v.CreatedAt).ToListAsync();
 
-            // Собираем ID вакансий, которые текущий пользователь добавил в избранное
             var favoriteIds = new List<int>();
             if (User.Identity?.IsAuthenticated == true && User.IsInRole("Seeker"))
             {
@@ -59,7 +57,6 @@ namespace ItJoBHUB.Controllers
             return View(vacancies);
         }
 
-        // Детальная страница вакансии
         [AllowAnonymous]
         public async Task<IActionResult> Details(int id)
         {
@@ -72,7 +69,6 @@ namespace ItJoBHUB.Controllers
             return View(vacancy);
         }
 
-        // Форма создания вакансии
         [Authorize(Roles = "Employer")]
         public async Task<IActionResult> Create()
         {
@@ -82,7 +78,6 @@ namespace ItJoBHUB.Controllers
             return View();
         }
 
-        // Обработка отправленной формы вакансии
         [HttpPost]
         [Authorize(Roles = "Employer")]
         public async Task<IActionResult> Create(Vacancy vacancy)
@@ -96,18 +91,72 @@ namespace ItJoBHUB.Controllers
 
             ModelState.Remove("Company");
             ModelState.Remove("Applications");
+            ModelState.Remove("Favorites");
 
             if (ModelState.IsValid)
             {
                 _context.Vacancies.Add(vacancy);
                 await _context.SaveChangesAsync();
+                TempData["Success"] = "Вакансия успешно опубликована!";
                 return RedirectToAction("Index", "Cabinet");
             }
 
             return View(vacancy);
         }
 
-        // Переключение статуса вакансии (Закрыть / Открыть заново)
+        // GET: Форма редактирования вакансии
+        [HttpGet]
+        [Authorize(Roles = "Employer")]
+        public async Task<IActionResult> Edit(int id)
+        {
+            var user = await _userManager.GetUserAsync(User);
+
+            var vacancy = await _context.Vacancies
+                .FirstOrDefaultAsync(v => v.Id == id && v.CompanyId == user.CompanyId);
+
+            if (vacancy == null) return NotFound();
+
+            return View(vacancy);
+        }
+
+        // POST: Сохранение изменений вакансии
+        [HttpPost]
+        [Authorize(Roles = "Employer")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Edit(int id, Vacancy model)
+        {
+            if (id != model.Id) return NotFound();
+
+            var user = await _userManager.GetUserAsync(User);
+
+            // Находим оригинальную вакансию в БД
+            var vacancy = await _context.Vacancies
+                .FirstOrDefaultAsync(v => v.Id == id && v.CompanyId == user.CompanyId);
+
+            if (vacancy == null) return NotFound();
+
+            ModelState.Remove("Company");
+            ModelState.Remove("Applications");
+            ModelState.Remove("Favorites");
+
+            if (ModelState.IsValid)
+            {
+                // Обновляем только разрешенные поля
+                vacancy.Title = model.Title;
+                vacancy.WorkFormat = model.WorkFormat;
+                vacancy.Salary = model.Salary;
+                vacancy.TechStack = model.TechStack;
+                vacancy.Requirements = model.Requirements;
+
+                await _context.SaveChangesAsync();
+
+                TempData["Success"] = "Изменения в вакансии успешно сохранены!";
+                return RedirectToAction("Index", "Cabinet");
+            }
+
+            return View(model);
+        }
+
         [HttpPost]
         [Authorize(Roles = "Employer")]
         public async Task<IActionResult> ToggleVisibility(int id)
@@ -128,7 +177,6 @@ namespace ItJoBHUB.Controllers
             return RedirectToAction("Index", "Cabinet");
         }
 
-        // ДОБАВЛЕНИЕ / УДАЛЕНИЕ ИЗ ИЗБРАННОГО (Только для соискателей)
         [HttpPost]
         [Authorize(Roles = "Seeker")]
         public async Task<IActionResult> ToggleFavorite(int id, string returnUrl)
@@ -141,13 +189,11 @@ namespace ItJoBHUB.Controllers
 
             if (favorite != null)
             {
-                // Если уже в избранном — удаляем
                 _context.FavoriteVacancies.Remove(favorite);
                 TempData["Success"] = "Вакансия удалена из избранного.";
             }
             else
             {
-                // Если нет — добавляем
                 _context.FavoriteVacancies.Add(new FavoriteVacancy
                 {
                     VacancyId = id,
@@ -158,7 +204,6 @@ namespace ItJoBHUB.Controllers
 
             await _context.SaveChangesAsync();
 
-            // Возвращаем пользователя на ту же страницу, где он нажал кнопку
             if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
             {
                 return Redirect(returnUrl);

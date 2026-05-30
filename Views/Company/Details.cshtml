@@ -1,0 +1,55 @@
+﻿@model ItJoBHUB.Models.Company
+@{
+    ViewData["Title"] = Model.Name;
+    var activeVacancies = ViewBag.ActiveVacancies as List<ItJoBHUB.Models.Vacancy> ?? new List<ItJoBHUB.Models.Vacancy>();
+}
+
+<div class="container mt-5 mb-5">
+    <a asp-action="Index" class="btn btn-outline-secondary btn-sm mb-4">&larr; Назад к каталогу компаний</a>
+
+    <div class="card shadow-sm border-0 mb-5 bg-body-tertiary">
+        <div class="card-body p-5">
+            <h1 class="display-5 fw-bold text-success mb-3">@Model.Name</h1>
+            <hr class="my-4" />
+            <h5 class="fw-bold mb-3">О компании:</h5>
+            <p class="fs-5 text-muted" style="white-space: pre-line;">
+                @(string.IsNullOrEmpty(Model.Description) ? "Описание работодателя отсутствует." : Model.Description)
+            </p>
+        </div>
+    </div>
+
+    <h3 class="fw-bold mb-4">Актуальные вакансии компании (@activeVacancies.Count)</h3>
+
+    <div class="row">
+        @if (activeVacancies.Any())
+        {
+            @foreach (var vacancy in activeVacancies)
+            {
+                <div class="col-md-12 mb-3">
+                    <div class="card shadow-sm border-0">
+                        <div class="card-body p-4">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <h5 class="card-title text-primary fw-bold mb-0">@vacancy.Title</h5>
+                                <span class="badge bg-success">@vacancy.WorkFormat</span>
+                            </div>
+                            <p class="card-text mb-2"><strong>Стек:</strong> @vacancy.TechStack</p>
+                            <p class="card-text mb-3"><strong>Зарплата:</strong> @(vacancy.Salary ?? "По результатам собеседования")</p>
+
+                            <a asp-controller="Vacancy" asp-action="Details" asp-route-id="@vacancy.Id" class="btn btn-sm btn-primary">
+                                Подробнее / Откликнуться
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            }
+        }
+        else
+        {
+            <div class="col-12">
+                <div class="alert alert-light border text-center py-4 text-muted shadow-sm">
+                    Эта компания пока не опубликовала ни одной открытой вакансии.
+                </div>
+            </div>
+        }
+    </div>
+</div>

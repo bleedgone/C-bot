@@ -1,0 +1,62 @@
+﻿@model ItJoBHUB.Models.Vacancy
+@{
+    ViewData["Title"] = "Редактирование вакансии";
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow-sm border-0">
+                <div class="card-body p-4">
+                    <h2 class="card-title text-center mb-4 fw-bold">Редактирование вакансии</h2>
+
+                    <form asp-action="Edit" method="post">
+                        <input type="hidden" asp-for="Id" />
+
+                        <div class="mb-3">
+                            <label asp-for="Title" class="form-label fw-bold">Должность (Название вакансии)</label>
+                            <input asp-for="Title" class="form-control form-control-lg" placeholder="Например: Senior C# Developer" required />
+                            <span asp-validation-for="Title" class="text-danger"></span>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label asp-for="WorkFormat" class="form-label fw-bold">Формат работы</label>
+                                <select asp-for="WorkFormat" class="form-select">
+                                    <option value="Удаленка">Удаленка</option>
+                                    <option value="Офис">Офис</option>
+                                    <option value="Гибрид">Гибрид</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="Salary" class="form-label fw-bold">Уровень дохода</label>
+                                <input asp-for="Salary" class="form-control" placeholder="Например: от 150 000 руб." />
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="TechStack" class="form-label fw-bold">Ключевые технологии (Стек)</label>
+                            <input asp-for="TechStack" class="form-control" placeholder="Например: .NET Core, PostgreSQL, Docker" required />
+                        </div>
+
+                        <div class="mb-4">
+                            <label asp-for="Requirements" class="form-label fw-bold">Требования и обязанности</label>
+                            <textarea asp-for="Requirements" class="form-control" rows="6" placeholder="Опишите, что предстоит делать и что вы ждете от кандидата..." required></textarea>
+                        </div>
+
+                        <div class="d-flex justify-content-between pt-3 border-top">
+                            <a asp-controller="Cabinet" asp-action="Index" class="btn btn-outline-secondary px-4">Отмена</a>
+                            <button type="submit" class="btn btn-primary px-5 fw-bold">Сохранить изменения</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}
